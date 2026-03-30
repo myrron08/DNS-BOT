@@ -16,9 +16,29 @@ bot.on('message', async (msg) => {
 if (text !== '/start') {
     try {
         const result = await dns.resolve4(text);
-        bot.sendMessage(chatId, `IP-адреса для ${text}: ${result.join(', ')}`);
+        const mx = await dns.resolveMx(text);
+        const ns = await dns.resolveNs(text);
+         const txt = await dns.resolveTxt(text);
+
+
+   
+        bot.sendMessage(chatId, `
+Домен: ${text}
+
+A (IP):
+${result.join(', ')}
+
+MX:
+${mx.map(m => m.exchange).join(', ')}
+
+NS:
+${ns.join(', ')}
+
+TXT:
+${txt.map(t => t.join('')).join(', ')}
+        `);
     } catch (err) {
-        bot.sendMessage(chatId, `Ошибка при получении IP для ${text}: ${err.message}`);
+        bot.sendMessage(chatId, `Ошибка: ${err.message}`);
     }
 }
 }); 
