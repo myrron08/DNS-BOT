@@ -14,33 +14,58 @@ bot.on('message', async (msg) => {
     }
 
 if (text !== '/start') {
+     let cname = 'нет';
+     let mx = 'нет';
+     let ns = 'нет';
+     let txt = 'нет';
     try {
-        const result = await dns.resolve4(text);
-        const mx = await dns.resolveMx(text);
-        const ns = await dns.resolveNs(text);
-         const txt = await dns.resolveTxt(text);
+        const a = await dns.resolve4(text);
 
+        try {
+            const txtData = await dns.resolveTxt(text);
+            txt = txtData.map(t => t.join('')).join(', ');    
+         } catch (e) {
+            txt = 'нет';
+        }
 
+         try {
+            const nsData = await dns.resolveNs(text);
+            ns = nsData.join(', ');
+         } catch (e) {    ns = 'нет';
+         }
+
+           try {
+            const mxData = await dns.resolveMx(text);
+            mx = mxData.map(m => m.exchange).join(', ');    
+           } catch (e) {
+            mx = 'нет';
+           }
+
+         try { 
+         const result = await dns.resolveCname(text);
+        cname = result.join (', ');
+         } catch (e) {
+            cname = 'нет';
+         }
    
         bot.sendMessage(chatId, `
 Домен: ${text}
 
 A (IP):
-${result.join(', ')}
+${a.join(', ')}
 
 MX:
-${mx.map(m => m.exchange).join(', ')}
+${mx}
 
-//В MX записях приходит массив объектов, поэтому я использую map,
-//  чтобы извлечь поле exchange и получить массив строк, 
-// после чего применяю join для форматирования вывода.
 
 NS:
-${ns.join(', ')}
+${ns}
 
 TXT:
-${txt.map(t => t.join('')).join(', ')}
-        `);
+${txt}
+
+CNAME: ${cname}
+        `); 
     } catch (err) {
         bot.sendMessage(chatId, `Ошибка: ${err.message}`);
     }
